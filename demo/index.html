@@ -143,6 +143,8 @@ details.skill .goal{padding:0 14px 6px;font-size:14px;color:var(--sub)}
 .legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 .intro{position:fixed;inset:0;z-index:100;background:linear-gradient(#b9bfe0,#c3c9e7 60%);color:#fff;overflow:hidden;transition:opacity .7s ease}.intro.out{opacity:0;pointer-events:none}
+.intro.fast .introBg,.intro.fast .introMark,.intro.fast .introTitle,.intro.fast .introSub,.intro.fast .introLine,.intro.fast .introGo,.intro.fast .introQ{animation:none;opacity:1;transform:none}
+.intro.fast .introSkip{display:none}
 .introBg{position:absolute;left:0;right:0;bottom:0;width:100%;max-width:768px;height:auto;max-height:100%;margin:0 auto;object-fit:cover;object-position:58% 100%;-webkit-mask-image:linear-gradient(transparent 0,#000 14%);mask-image:linear-gradient(transparent 0,#000 14%);opacity:0;animation:ifd 1.6s ease .1s forwards}.introShade{position:absolute;inset:0;background:linear-gradient(rgba(30,24,52,.80) 0,rgba(30,24,52,.62) 40%,rgba(30,24,52,.12) 60%,rgba(0,0,0,0) 74%,rgba(14,10,6,.5) 100%)}@media (max-height:700px){.introLine{font-size:13.5px;line-height:1.8}.introTitle{font-size:26px}.introSub{margin-bottom:12px}}
 .introSkip{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;z-index:2;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:7px 15px;font:inherit;font-size:13px;cursor:pointer}
 .introTx{position:absolute;inset:0;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 60px) 26px 0}
@@ -180,7 +182,7 @@ details.skill .goal{padding:0 14px 6px;font-size:14px;color:var(--sub)}
 <button type="button" class="introQ" id="introQ" style="--d:12.4s">3分でクイック診断（登録なし）</button>
 </div>
 </div>
-<script>(function(){const el=document.getElementById('intro');if(!el)return;let t=0;const close=()=>{if(el.classList.contains('out'))return;el.classList.add('out');clearTimeout(t);setTimeout(()=>el.remove(),800)};document.getElementById('introSkip').onclick=close;document.getElementById('introGo').onclick=close;document.getElementById('introQ').onclick=()=>{close();setTimeout(()=>{if(typeof quick==='function')quick(0,{})},350)}})();</script>
+<script>(function(){const el=document.getElementById('intro');if(!el)return;let t=0;const close=()=>{if(el.classList.contains('out'))return;el.classList.add('out');clearTimeout(t);setTimeout(()=>el.remove(),800)};document.getElementById('introSkip').onclick=()=>{el.classList.add('fast')};document.getElementById('introGo').onclick=close;document.getElementById('introQ').onclick=()=>{close();setTimeout(()=>{if(typeof quick==='function')quick(0,{})},350)}})();</script>
 <svg width="0" height="0" style="position:absolute"><symbol id="paw" viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5" ry="4.2" fill="currentColor"/><circle cx="6" cy="10" r="2.3" fill="currentColor"/><circle cx="10" cy="6.5" r="2.3" fill="currentColor"/><circle cx="14" cy="6.5" r="2.3" fill="currentColor"/><circle cx="18" cy="10" r="2.3" fill="currentColor"/></symbol></svg>
 <header class="top" id="top"><div><div class="mark">CoreD's</div><h1>DOT Trail log</h1></div></header>
 <div id="bar"></div>
