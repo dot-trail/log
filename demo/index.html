@@ -491,6 +491,7 @@ const dn0=dueDays(d);if(dn0)h+=`<div class="card dueC"><h2>🚩 前回の評価�
 if(!l){h+=`<div class="card empty">まだ評価がありません。<br><br><button class="btn pri" id="evNow">最初の評価をする</button></div>`}
 else{const s=score(l),s0=score(f);
 h+=`<div class="card row" style="gap:16px">${ring(s.total,true)}<div class="grow"><div class="muted">最新 ${fmt(l.date)}${l.evaluator?'（'+esc(l.evaluator)+'）':''}</div>${gLine(s.total)}<div class="r" style="font-size:18px;font-weight:800;margin:4px 0">${ev.length>1?`初回から <span style="color:var(--brand)">${s.total-s0.total>=0?'+':''}${s.total-s0.total}</span>`:'初回の評価'}</div><div class="muted">${s.done} / ${s.all}項目クリア${d.start?`<br>評価時点：${days(d.start,l.date)>0?'トレーニング開始から'+days(d.start,l.date)+'日目':'トレーニング開始日'}`:''}</div></div></div>`;
+if(mayEdit(d.ownerId))h+='<button type="button" class="btn wide" id="snsGo" style="margin:0 0 14px">📷 SNS用の画像を作って保存</button>';setTimeout(()=>{const b=document.getElementById('snsGo');if(b)b.onclick=()=>snsImg(id)},0);
 h+=`<div class="card"><h2>スコアの推移</h2><div class="fig" id="line"></div></div>`;
 h+=`<div class="card"><h2>スキル別</h2><div class="legend"><span><i style="background:var(--brand)"></i>最新</span>${ev.length>1?'<span><i style="background:#9a9a9a"></i>初回</span>':''}</div><div class="fig radar" id="radar"></div>${sk.map(k=>`<div class="sk"><span>${esc(k.name)}</span>${stamps(s.per[k.id],s.pm[k.id])}<b class="r">${s.pm[k.id]?s.per[k.id]+'<small class="muted">/'+s.pm[k.id]+'項目</small>':'<small class="muted">該当なし</small>'}</b></div>`).join('')}</div>`;
 h+=advCard(ev);
@@ -510,35 +511,59 @@ const SL='/'+'/';
 const EXEC='https:'+SL+'script.google.com/macros/s/AKfycbzdgB0cErJCfvzaGl8dUj0w3PCY9OWuamazKwcob09uFBL8L3MPvS8Wp1yJjzz1llj4PA/exec';
 const shareUrl=t=>((S.url&&/\/exec$/.test(S.url))?S.url:EXEC)+'?share='+t;
 const newToken=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);const c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';return Array.from(a,x=>c[x%62]).join('')};
+let snsFt;const snsFonts=t=>{if(!snsFt)snsFt=new Promise(ok=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&display=swap';l.onload=l.onerror=ok;document.head.appendChild(l)});
+return Promise.race([snsFt.then(()=>Promise.all([['900 90px "Noto Serif JP"',t],['700 90px "STIX Two Text"','0123456789+−/.DOTrailg'],['700 30px "Noto Sans JP"',t],['500 30px "Noto Sans JP"',t]].map(a=>document.fonts.load(a[0],a[1]).catch(()=>0)))),new Promise(ok=>setTimeout(ok,7000))])};
+const snsLoad=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u});
+const STG={A:['安心して','暮らしやすい段階'],B:['家庭慣れまで','あと少し'],C:['社会化の','ステップアップ期'],D:['じっくり','信頼づくり期'],E:['まずは','安心づくりから']};
 async function snsImg(id){const d=S.dogs[id];const ev=dogEvals(id);const l=ev[ev.length-1],f=ev[0];if(!d||!l){toast('評価を保存すると、画像を作れます');return}
-const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const FN='"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif';
-const BR='#5d4116',LM='#dee88b',CR='#fbfaf4',DK='#3d2a0c',MU='#8a7a5c';const s=score(l),s0=score(f),g=grade(s.total);
-const font=(w,z)=>{x.font=`${w} ${z}px ${FN}`};const txt=(t,X,Y,col,al)=>{x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,X,Y)};
-x.fillStyle=CR;x.fillRect(0,0,W,H);
-x.fillStyle=BR;x.beginPath();x.moveTo(0,0);x.lineTo(W,0);x.lineTo(W,150);x.lineTo(110,150);x.quadraticCurveTo(0,150,0,260);x.closePath();x.fill();
-font(800,54);txt('DOT Trail log',70,92,LM);font(700,26);txt('トレーニングを視覚化する。',W-70,90,CR,'right');
-const src=photoSrc(id);const cx0=190,cy0=330,r0=120;x.save();x.beginPath();x.arc(cx0,cy0,r0,0,Math.PI*2);x.fillStyle='#efe6d2';x.fill();x.clip();
-if(src){await new Promise(ok=>{const im=new Image();im.onload=()=>{const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,cx0-r0,cy0-r0,r0*2,r0*2);ok()};im.onerror=ok;im.src=src})}else{font(400,110);txt('🐾',cx0,cy0+38,BR,'center')}
-x.restore();x.lineWidth=8;x.strokeStyle=LM;x.beginPath();x.arc(cx0,cy0,r0,0,Math.PI*2);x.stroke();
-let nm=d.name||'';font(900,72);while(x.measureText(nm).width>640&&nm.length>1)nm=nm.slice(0,-1);if(nm!==d.name)nm+='…';txt(nm,350,320,DK);
-font(500,30);txt(d.start&&days(d.start,l.date)>0?'トレーニング開始から '+days(d.start,l.date)+'日目':'評価日 '+fmt(l.date),352,372,MU);
-const rx=250,ry=640,rr=150;x.lineWidth=30;x.strokeStyle='#e6dcc3';x.beginPath();x.arc(rx,ry,rr,0,Math.PI*2);x.stroke();x.strokeStyle=BR;x.lineCap='round';x.beginPath();x.arc(rx,ry,rr,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(.001,s.total/100));x.stroke();x.lineCap='butt';
-font(900,120);txt(String(s.total),rx,ry+30,DK,'center');font(600,30);txt('/ 100',rx,ry+78,MU,'center');
-const gx=470;x.fillStyle=BR;x.beginPath();x.arc(gx+40,560,40,0,Math.PI*2);x.fill();font(900,50);txt(g[0],gx+40,578,LM,'center');
-font(800,34);txt('社会化の段階',gx+100,552,DK);const g2=g[2].split('（');font(700,30);txt(g2[0],gx+100,596,DK);
-if(ev.length>1){const df=s.total-s0.total;font(800,44);txt('初回から '+(df>=0?'+':'')+df,gx,690,BR);font(500,28);txt(`評価 ${ev.length}回・${fmt(f.date)} → ${fmt(l.date)}`,gx,736,MU)}else{font(800,40);txt('はじめての評価',gx,690,BR)}
-font(500,28);txt(`${s.done} / ${s.all}項目クリア`,gx,ev.length>1?780:740,MU);
-const sk=skills().filter(k=>s.pm[k.id]!==0);const n=sk.length;const qx=W/2,qy=1035,qr=165;const P=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[qx+Math.cos(a)*qr*v,qy+Math.sin(a)*qr*v]};
-x.strokeStyle='#e0d6bd';x.lineWidth=2;for(const lv of[.2,.4,.6,.8,1]){x.beginPath();sk.forEach((k,i)=>{const[a,b]=P(i,lv);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.stroke()}
-sk.forEach((k,i)=>{const[a,b]=P(i,1);x.beginPath();x.moveTo(qx,qy);x.lineTo(a,b);x.stroke();const[lx,ly]=P(i,1.2);font(700,26);txt(SHORT[k.id]||k.name.slice(0,5),lx,ly+9,DK,Math.abs(lx-qx)<10?'center':lx>qx?'left':'right')});
-const poly=(m,fill,stroke,dash)=>{x.beginPath();sk.forEach((k,i)=>{const[a,b]=P(i,Math.max(m[k.id]||0,.15)/5);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();if(fill){x.fillStyle=fill;x.fill()}x.setLineDash(dash||[]);x.strokeStyle=stroke;x.lineWidth=5;x.stroke();x.setLineDash([])};
-if(ev.length>1)poly(s0.pr,null,'#9a9a9a',[12,10]);poly(s.pr,'rgba(93,65,22,.28)',BR);
-font(700,26);x.fillStyle=BR;x.fillRect(70,1290,40,8);txt('最新',120,1302,DK);if(ev.length>1){x.fillStyle='#9a9a9a';x.fillRect(200,1290,40,8);txt('初回',250,1302,DK)}
-font(700,28);txt('dot-trail.github.io/log/　提供：CoreD\'s',W-70,1304,BR,'right');
-const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob){toast('画像を作れませんでした');return}const fn='DOT-Trail-log_'+(d.name||'dog').replace(/[\\/:*?"<>|\s]/g,'')+'_'+l.date+'.png';const file=new File([blob],fn,{type:'image/png'});const url=URL.createObjectURL(blob);
-const canSh=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-sheet(`<h2>SNS用の画像</h2><img src="${url}" alt="${esc(d.name)}の成長記録の画像" style="width:100%;border-radius:12px;display:block;margin:6px 0 10px"><p class="muted" style="font-size:13px;margin:0 0 10px">犬の名前・写真・数値だけが入ります。飼い主さんの名前や連絡先は入りません。${canSh?'':'スマホでは、画像を長押しして保存することもできます。'}</p>${canSh?'<button type="button" class="btn pri wide" id="snS">画像を保存・共有する</button>':''}<a class="btn${canSh?'':' pri'} wide" id="snD" href="${url}" download="${esc(fn)}" style="margin-top:10px">画像をダウンロード</a><button type="button" class="btn wide" id="snX" style="margin-top:10px">閉じる</button>`);
-$('#snX').onclick=()=>{closeSheet();URL.revokeObjectURL(url)};const sb=$('#snS');if(sb)sb.onclick=async()=>{try{await navigator.share({files:[file],title:d.name+' の成長記録'})}catch(e){}}}
+sheet('<h2>SNS用の画像</h2><p class="muted" id="snW" style="padding:40px 0;text-align:center">画像を作っています…</p>');
+const W=1080,H=1350,M=72,R=W-M,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+const SE='"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif',SA='"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif',NU='"STIX Two Text","Noto Serif JP",serif';
+const BR='#5d4116',LM='#dee88b',CR='#fbfaf4',DK='#3d2a0c',LD='#cbd672';const s=score(l),s0=score(f),g=grade(s.total),many=ev.length>1;const sk=skills().filter(k=>s.pm[k.id]!==0);
+const [src]=[photoSrc(id)];const lg=(getComputedStyle(document.body,'::before').backgroundImage.match(/url\("?([^")]+)/)||[])[1];
+const [pim,lim]=await Promise.all([src?snsLoad(src):null,lg?snsLoad(lg):null,snsFonts((d.name||'')+sk.map(k=>SHORT[k.id]||k.name).join('')+Object.values(STG).flat().join('')+'トレーニング日目評価日初回から項目クリアスコアの推移はじめての記録最新提供…')]);
+if(!document.getElementById('snW'))return;
+const txt=(t,X,Y,ft,col,al)=>{x.font=ft;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,X,Y);return x.measureText(t).width};
+x.fillStyle=LM;x.fillRect(0,0,W,H);
+/* 右上：写真（ないときはロゴ） */
+const px=600,ph=500;x.save();x.beginPath();x.moveTo(px,0);x.lineTo(W,0);x.lineTo(W,ph);x.lineTo(px+150,ph);x.quadraticCurveTo(px,ph,px,ph-150);x.closePath();x.clip();x.fillStyle=pim?BR:LD;x.fillRect(px,0,W-px,ph);
+if(pim){const k=Math.max((W-px)/pim.width,ph/pim.height),w=pim.width*k,h=pim.height*k;x.imageSmoothingQuality='high';x.drawImage(pim,px+(W-px-w)/2,(ph-h)/2,w,h)}
+else if(lim){const w=360,h=w*lim.height/lim.width;x.drawImage(lim,px+(W-px-w)/2,(ph-h)/2,w,h)}
+x.restore();
+/* 左上：アプリ名・犬の名前 */
+txt('DOT Trail log',M,106,'700 42px '+NU,DK);
+let nm=d.name||'',z=150;const fit=()=>{x.font=`900 ${z}px ${SE}`;return x.measureText(nm).width<=px-M-36};while(!fit()&&z>84)z-=4;if(fit())txt(nm,M-4,330,`900 ${z}px ${SE}`,DK);else{z=76;const full=nm;let i=full.length;while(i>1&&(nm=full.slice(0,i),!fit()))i--;const a=nm;nm=full.slice(i);while(!fit()&&nm.length>1)nm=nm.replace(/…$/,'').slice(0,-1)+'…';txt(a,M-4,240,`900 ${z}px ${SE}`,DK);txt(nm,M-4,334,`900 ${z}px ${SE}`,DK)}
+const dy=d.start?days(d.start,l.date):0;txt(dy>0?`トレーニング ${dy}日目`:'評価日 '+fmt(l.date),M,398,'700 34px '+SA,BR);
+/* 数値 */
+txt(String(s.total),M-(s.total>99?6:14),768,`700 ${s.total>99?345:400}px ${NU}`,DK);
+/* 下：こげ茶の面 */
+x.fillStyle=DK;x.beginPath();x.moveTo(0,830);x.lineTo(W-150,830);x.quadraticCurveTo(W,830,W,980);x.lineTo(W,H);x.lineTo(0,H);x.closePath();x.fill();
+/* 段階 */
+const gx=660,st=STG[g[0]]&&g[2].startsWith(STG[g[0]].join(''))?STG[g[0]]:[g[2].split('（')[0].slice(0,9),g[2].split('（')[0].slice(9,18)];
+txt('/ 100',gx,590,'700 46px '+NU,BR);if(many){const df=s.total-s0.total;const a=txt((df<0?'−':'+')+Math.abs(df),R,592,'700 54px '+NU,DK,'right');txt('初回から',R-a-10,590,'700 27px '+SA,BR,'right')}
+x.fillStyle=DK;x.beginPath();x.arc(gx+42,692,42,0,7);x.fill();txt(g[0],gx+42,711,'700 54px '+NU,LM,'center');
+{let q=42;const mw=R-gx-108+24;for(;q>28;q--){x.font=`900 ${q}px ${SE}`;if(Math.max(...st.map(t=>x.measureText(t).width))<=mw)break}txt(st[0],gx+108,680,`900 ${q}px ${SE}`,DK);txt(st[1]||'',gx+108,680+q*1.32,`900 ${q}px ${SE}`,DK)}
+/* レーダー */
+const n=sk.length,qx=318,qy=1064,qr=150,P=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[qx+Math.cos(a)*qr*v,qy+Math.sin(a)*qr*v]};const ring_=v=>{x.beginPath();sk.forEach((k,i)=>{const[a,b]=P(i,typeof v==='number'?v:Math.max(v[k.id]||0,.15)/5);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath()};
+x.lineJoin='round';x.fillStyle='rgba(222,232,139,.08)';ring_(1);x.fill();x.strokeStyle='rgba(222,232,139,.24)';x.lineWidth=2;for(const v of[1/3,2/3,1]){ring_(v);x.stroke()}
+const dash=q=>{x.save();if(q===DK){ring_(s.pr);x.clip()}ring_(s0.pr);x.strokeStyle=q;x.lineWidth=4;x.setLineDash([9,8]);x.stroke();x.restore()};
+if(many)dash(CR);ring_(s.pr);x.fillStyle='#cdd682';x.fill();if(many)dash(DK);
+sk.forEach((k,i)=>{const[lx,ly]=P(i,1.14),dx=lx-qx;txt(SHORT[k.id]||k.name.slice(0,5),lx,ly+9+(Math.abs(dx)<10?(ly>qy?12:-4):0),'700 25px '+SA,CR,Math.abs(dx)<10?'center':dx>0?'left':'right')});
+/* 推移 */
+const tx=660;txt(many?'スコアの推移':'はじめての記録',tx,936,'900 38px '+SE,LM);
+if(many){const y0=1130,y1=990,pw=R-tx-10,t0=+new Date(f.date),t1=+new Date(l.date),X=(e,i)=>tx+6+pw*(t1>t0?(new Date(e.date)-t0)/(t1-t0):i/(ev.length-1)),v=ev.map(e=>score(e).total),lo=Math.min(...v),hi=Math.max(...v),Y=t=>hi>lo?y0-(y0-y1)*(t-lo)/(hi-lo):(y0+y1)/2;const pt=ev.map((e,i)=>[X(e,i),Y(v[i])]);
+x.lineWidth=7;x.lineCap='round';x.strokeStyle=LM;x.beginPath();pt.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke();x.lineCap='butt';const a=pt[0],b=pt[pt.length-1];for(const p of[a,b]){x.fillStyle=p===b?LM:DK;x.beginPath();x.arc(p[0],p[1],p===b?14:10,0,7);x.fill();x.lineWidth=5;x.stroke()}
+txt(fmt(f.date),tx,1186,'700 25px '+NU,CR);txt(fmt(l.date),R,1186,'700 25px '+NU,CR,'right')}
+else{txt(fmt(l.date),tx,1010,'700 46px '+NU,CR);txt('ここから、成長を記録します。',tx,1066,'500 25px '+SA,CR)}
+{const a=txt(String(s.done),tx,many?1252:1186,'700 54px '+NU,LM);txt(`/ ${s.all}項目クリア`,tx+a+12,many?1250:1184,'700 27px '+SA,CR)}
+txt('dot-trail.github.io/log',M,1312,'700 27px '+NU,LM);txt("提供：CoreD's",R,1312,'500 25px '+SA,CR,'right');
+let data='',blob=null;try{data=c.toDataURL('image/jpeg',.95);const b=atob(data.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);blob=new Blob([u],{type:'image/jpeg'})}catch(e){}if(!blob){closeSheet();toast('画像を作れませんでした');return}const fn='DOT-Trail-log_'+(d.name||'dog').replace(/[\\/:*?"<>|\s]/g,'')+'_'+l.date+'.jpg';snsSheet(d,blob,fn,data)}
+function snsSheet(d,blob,fn,data){if(!document.getElementById('snW'))return;const file=new File([blob],fn,{type:'image/jpeg'}),url=URL.createObjectURL(blob),ua=navigator.userAgent;const ios=/iP(hone|ad|od)/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);let can=false;try{can=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+const dl=(t,p)=>`<a class="btn${p?' pri':''} wide" id="snD" href="${url}" download="${esc(fn)}">${t}</a>`,sh=(t,p)=>`<button type="button" class="btn${p?' pri':''} wide" id="snS">${t}</button>`;
+const main=ios?(can?sh('写真に保存する',1)+'<small>次の画面で「画像を保存」を選ぶと、写真アプリに入ります</small>':'<b>上の画像を長押しして、「写真に保存」を選んでください</b>'):and?dl('写真フォルダに保存する',1)+'<small>写真アプリの「Download（ダウンロード）」に入ります</small>':dl('画像をダウンロード',1);
+const sub=(ios&&can?'<p class="muted" style="font-size:13px;margin:0 0 10px">下のボタンから、InstagramやLINEにも送れます。</p>':'')+(and&&can?sh('InstagramやLINEに送る')+'<div style="height:10px"></div>':'');
+sheet(`<h2>SNS用の画像</h2><img src="${data}" alt="${esc(d.name)}の成長記録の画像" style="width:100%;border-radius:12px;display:block;margin:6px 0 10px;-webkit-touch-callout:default"><p class="muted" style="font-size:13px;margin:0 0 10px">犬の名前・写真・数値だけが入ります。飼い主さんの名前や連絡先は入りません。${(ios&&can)||and?'画像を長押しして保存することもできます。':''}</p>${sub}<button type="button" class="btn wide" id="snX">閉じる</button><div class="qBar">${main}</div>`);
+$('#sheetIn').scrollTop=0;$('#snX').onclick=()=>{closeSheet();setTimeout(()=>URL.revokeObjectURL(url),60000)};const sb=$('#snS');if(sb)sb.onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e&&e.name!=='AbortError')toast('開けませんでした。画像を長押しして保存してください')}};const db=$('#snD');if(db&&and)db.addEventListener('click',()=>toast('保存をはじめました'))}
 function shareSheet(id){const d=S.dogs[id];if(!d)return;const t=d.shareToken;
 if(!t){sheet(`<h2>成長記録を共有</h2><p>お見合いを申し込まれた方などに、${esc(d.name)} のトレーニングの記録だけを見られるページのリンクを送れます。</p><p class="muted" style="font-size:13px">リンクを知っている人だけが、合言葉なしで見られます。飼い主さんの名前・連絡先、メモ、特記事項、評価した人の名前は表示されません。共有はいつでも停止できます。</p><button class="btn pri wide" id="shMk">共有リンクを作る</button><button type="button" class="btn wide" id="shImg" style="margin-top:10px">📷 SNS用の画像を作る</button><button type="button" class="btn wide" id="shX" style="margin-top:10px">閉じる</button>`);
 $('#shX').onclick=closeSheet;$('#shImg').onclick=()=>snsImg(id);$('#shMk').onclick=async()=>{const b=$('#shMk');b.disabled=true;b.textContent='作成中…';try{await put('dogs',id,{...d,shareToken:newToken()});shareSheet(id)}catch(e){b.disabled=false;b.textContent='共有リンクを作る'}};return}
